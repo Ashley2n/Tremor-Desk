@@ -47,7 +47,7 @@ function App() {
   if (loading) return <p> Loading... </p>;
   if (error) return <p> Something went wrong: {error}</p>;
 
-  return <p>Server Response: {serverStatus?.status}</p>;
+  return <p className="px-10 text-lg">Server Response: {serverStatus?.status}</p>;
 }
 
 export default App;
