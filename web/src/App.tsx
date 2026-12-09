@@ -1,53 +1,79 @@
-import { useEffect, useState } from "react";
-
-type ServerStatusType = {
-  status: "ok";
-  uptime: number;
-  timestamp: number;
-};
+import { useServerHealth } from "./hooks/useServerhealth";
+import { EarthquakeCard } from "./components/EarthquakeCard";
+import { FeaturedEarthquakeCard } from "./components/FeaturedEarthquakeCard";
+import { SearchAndFilters } from "./components/SearchAndFilters";
+import { useEarthquakes } from "./hooks/useEarthquakes";
+import { useState, type ChangeEvent } from "react";
 
 function App() {
-  const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
-  const [serverStatus, setServerStatus] = useState<ServerStatusType | null>(
-    null,
+  const {
+    loading: statusLoading,
+    error: statusError,
+    serverStatus,
+  } = useServerHealth();
+
+  const { earthquakes, loading: eqLoading, error: eqError } = useEarthquakes();
+
+  const [query, setQuery] = useState("");
+
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
+    setQuery(e.target.value);
+  };
+
+  const filteredEarthquakes = earthquakes?.filter((e) =>
+    e.place?.toLocaleLowerCase().includes(query.toLocaleLowerCase()));
+
+  // The first match goes in the big card, the rest in the list below it.
+  const [latest, ...rest] = filteredEarthquakes ?? [];
+
+  return (
+    <main className="app-bg flex min-h-svh items-center justify-center p-3 sm:p-8">
+      {/* Main rectangle: everything stays inside it. */}
+      <section
+        aria-label="Recent earthquakes"
+        className="flex h-[min(92svh,860px)] w-full max-w-xl flex-col overflow-hidden rounded-[2.75rem] border border-white/20 bg-white/10 shadow-2xl shadow-black/30 backdrop-blur-2xl"
+      >
+        {/* Header */}
+        <header className="flex items-center justify-between gap-4 px-7 pt-6 pb-4">
+          <div>
+            <h1 className="text-xl font-semibold text-white">Tremor Desk</h1>
+            <p className="text-sm text-white/60">Recent earthquakes</p>
+          </div>
+          <p className="rounded-full border border-white/30 bg-white/15 px-4 py-1 text-xs font-medium text-white">
+            Status:{" "}
+            {statusError
+              ? statusError
+              : statusLoading
+                ? "Loading..."
+                : serverStatus?.status.toUpperCase()}
+          </p>
+        </header>
+
+        {/* Cards: this area scrolls, the header and bottom bar don't. */}
+        <div className="soft-scroll flex-1 space-y-3 overflow-y-auto px-3 pb-4 sm:px-5">
+          {eqError ? (
+            <p className="px-4 py-2 text-center text-white/80">{eqError}</p>
+          ) : eqLoading ? (
+            <p className="px-4 py-2 text-center text-white/80">Loading...</p>
+          ) : !earthquakes || earthquakes.length === 0 ? (
+            <p className="px-4 py-2 text-center text-white/80">No earthquakes found</p>
+          ) : !latest ? (
+            <p className="px-4 py-2 text-center text-white/80">No results for "{query}"</p>
+          ) : (
+            <>
+              <FeaturedEarthquakeCard earthquake={latest} />
+              {rest.map((quake) => (
+                <EarthquakeCard key={quake.id} earthquake={quake} />
+              ))}
+            </>
+          )}
+        </div>
+
+        {/* Bottom: search and filter tabs */}
+        <SearchAndFilters value={query} handleChange={handleChange} />
+      </section>
+    </main>
   );
-
-  useEffect(() => {
-    let ignore = false;
-
-    const fetchStatus = async () => {
-      try {
-        const res = await fetch("/api/health");
-        if (!res.ok) throw new Error(`HTTP error! status:${res.status}`);
-        const data: ServerStatusType = await res.json();
-        if (!ignore) {
-          setServerStatus(data);
-        }
-      } catch (err: unknown) {
-        if (!ignore) {
-          if (err instanceof Error) {
-            setError(err.message);
-          } else {
-            setError("Unknown error");
-          }
-        }
-      } finally {
-        if(!ignore) setLoading(false);
-      }
-    };
-
-    fetchStatus();
-
-    return () => {
-      ignore = true;
-    };
-  }, []);
-
-  if (loading) return <p> Loading... </p>;
-  if (error) return <p> Something went wrong: {error}</p>;
-
-  return <p className="px-10 text-lg">Server Response: {serverStatus?.status}</p>;
 }
 
 export default App;
