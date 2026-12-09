@@ -159,3 +159,6 @@ vite.config.ts.timestamp-*
 .DS_Store
 # Vitest reports and artifacts
 .vitest/
+
+# Playwright MCP screenshots and logs
+.playwright-mcp/

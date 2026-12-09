@@ -1,1 +1,25 @@
 @import "tailwindcss";
+
+/*
+  Dusk background, painted with gradients instead of a photo.
+  Layers are listed top to bottom: the first one is drawn on top.
+*/
+.app-bg {
+  background-color: #8f7f8c;
+  background-image:
+    /* dark grass along the bottom */
+    radial-gradient(120% 40% at 30% 105%, #3f2418 0%, #6b3c28 40%, transparent 75%),
+    /* blurred mountain on the right */
+    radial-gradient(55% 30% at 88% 52%, rgba(58, 44, 46, 0.75) 0%, transparent 70%),
+    /* mist across the middle */
+    radial-gradient(90% 22% at 35% 66%, rgba(196, 184, 196, 0.55) 0%, transparent 70%),
+    /* sky: peach at the top, mauve, then shadowed water */
+    linear-gradient(180deg, #c99a8c 0%, #b9919a 28%, #a28fa3 48%, #7d7280 64%, #6a4c44 82%, #3d261c 100%);
+  background-attachment: fixed;
+}
+
+/* Thin, see-through scrollbar for the card list. */
+.soft-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+}
