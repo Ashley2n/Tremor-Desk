@@ -11,6 +11,14 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+const fakeServer = (answers: Record<string, () => Promise<Response>>) => {
+  return vi.fn(async (url: string) => {
+    const answer = answers[url];
+    if (!answer) throw new Error(`Unexpected fetch: ${url}`);
+    return answer;
+  });
+};
+
 test("shows the server status when the request succeeds", async () => {
   const fakeFetch = vi.fn(async () => healthResponse());
   vi.stubGlobal("fetch", fakeFetch);
