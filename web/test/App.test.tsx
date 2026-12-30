@@ -153,7 +153,7 @@ describe("earthquake search", () => {
     expect(screen.getByRole("heading", {level: 2, name: /120 km NE of Neiafu, Tonga/})).toBeTruthy();
   });
 
-  test("Show an empty state when the server returns no earthquakes", async () => {
+  test("shows an empty state when the server returns no earthquakes", async () => {
 
     const fakeFetch = mockEarthquake(healthResponse, () => Response.json({earthquakes: []}))
     vi.stubGlobal("fetch", fakeFetch);
@@ -163,7 +163,7 @@ describe("earthquake search", () => {
     expect(await screen.findByText("No Earthquakes right now")).toBeTruthy();
   });
 
-  test("Show an empty state when the filter finds no earthquakes", async () => {
+  test("shows an empty state when the filter finds no earthquakes", async () => {
 
     const fakeFetch = mockEarthquake(healthResponse, chileThenTongaResponse)
     vi.stubGlobal("fetch", fakeFetch);
