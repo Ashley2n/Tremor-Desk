@@ -14,17 +14,15 @@ function App() {
 
   const { earthquakes, loading: eqLoading, error: eqError } = useEarthquakes();
 
-  const [query, setQuery] = useState("");
+  const [searchText, setSearchText] = useState("");
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
-    setQuery(e.target.value);
+    setSearchText(e.target.value);
   };
 
-  const filteredEarthquakes = earthquakes?.filter((e) =>
-    e.place?.toLocaleLowerCase().includes(query.toLocaleLowerCase()));
-
-  // The first match goes in the big card, the rest in the list below it.
-  const [latest, ...rest] = filteredEarthquakes ?? [];
+  const filteredEarthquakes = earthquakes?.filter((e) => !searchText ||
+    e.place?.toLocaleLowerCase().includes(searchText.toLocaleLowerCase()),
+  );
 
   return (
     <main className="app-bg flex min-h-svh items-center justify-center p-3 sm:p-8">
@@ -50,27 +48,33 @@ function App() {
         </header>
 
         {/* Cards: this area scrolls, the header and bottom bar don't. */}
-        <div className="soft-scroll flex-1 space-y-3 overflow-y-auto px-3 pb-4 sm:px-5">
+        <div className="soft-scroll flex-1 space-y-3 overflow-y-auto px-3 pb-4 sm:px-5 text-neutral-200 text-center">
           {eqError ? (
-            <p className="px-4 py-2 text-center text-white/80">{eqError}</p>
+            <p className="px-4 py-2 text-white/80">{eqError}</p>
           ) : eqLoading ? (
-            <p className="px-4 py-2 text-center text-white/80">Loading...</p>
-          ) : !earthquakes || earthquakes.length === 0 ? (
-            <p className="px-4 py-2 text-center text-white/80">No earthquakes found</p>
-          ) : !latest ? (
-            <p className="px-4 py-2 text-center text-white/80">No results for "{query}"</p>
+            <p className="px-4 py-2 text-white/80">Loading...</p>
+          ) : !earthquakes ? (
+            <p className="px-4 py-2 text-white/80">No Earthquakes found</p>
+          ) : earthquakes.length === 0 ? (
+            <p className="px-4 py-2 text-white/80">No Earthquakes right now</p>
           ) : (
             <>
-              <FeaturedEarthquakeCard earthquake={latest} />
-              {rest.map((quake) => (
-                <EarthquakeCard key={quake.id} earthquake={quake} />
-              ))}
+              {filteredEarthquakes?.length === 0 || !filteredEarthquakes ? (
+                <p>No earthquakes match '{searchText}'</p>
+              ) : (
+                <>
+                  <FeaturedEarthquakeCard earthquake={filteredEarthquakes[0]} />
+                  {filteredEarthquakes.map((quake) => (
+                    <EarthquakeCard key={quake.id} earthquake={quake} />
+                  ))}
+                </>
+              )}
             </>
           )}
         </div>
 
         {/* Bottom: search and filter tabs */}
-        <SearchAndFilters value={query} handleChange={handleChange} />
+        <SearchAndFilters value={searchText} handleChange={handleChange} />
       </section>
     </main>
   );
