@@ -64,7 +64,7 @@ function App() {
           ) : (
             <>
               {filteredEarthquakes?.length === 0 || !filteredEarthquakes ? (
-                <p>No earthquakes matches '{value}'</p>
+                <p>No earthquakes match '{value}'</p>
               ) : (
                 <>
                   <FeaturedEarthquakeCard earthquake={filteredEarthquakes[0]} />

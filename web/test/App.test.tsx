@@ -169,12 +169,12 @@ describe("earthquake search", () => {
     vi.stubGlobal("fetch", fakeFetch);
 
     render(<App />);
-    
+
     expect(await screen.findByRole("heading", {level: 2, name: /40 km W of Valparaiso, Chile/})).toBeTruthy();
 
     const input = screen.getByRole("searchbox");
     fireEvent.change(input, {target: { value: "Tonga2" }})
-    expect(await screen.findByText(/No earthquakes matches/)).toBeTruthy();
+    expect(await screen.findByText(/No earthquakes match/)).toBeTruthy();
   });
 });
 
