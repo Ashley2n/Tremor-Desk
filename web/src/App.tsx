@@ -16,14 +16,14 @@ function App() {
 
   const { earthquakes, loading: eqLoading, error: eqError } = useEarthquakes();
 
-  const [value, setValue] = useState("");
+  const [searchText, setSearchText] = useState("");
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
-    setValue(e.target.value);
+    setSearchText(e.target.value);
   };
 
-  const filteredEarthquakes = earthquakes?.filter((e) => !value ||
-    e.place?.toLocaleLowerCase().includes(value.toLocaleLowerCase()),
+  const filteredEarthquakes = earthquakes?.filter((e) => !searchText ||
+    e.place?.toLocaleLowerCase().includes(searchText.toLocaleLowerCase()),
   );
 
   return (
@@ -64,7 +64,7 @@ function App() {
           ) : (
             <>
               {filteredEarthquakes?.length === 0 || !filteredEarthquakes ? (
-                <p>No earthquakes match '{value}'</p>
+                <p>No earthquakes match '{searchText}'</p>
               ) : (
                 <>
                   <FeaturedEarthquakeCard earthquake={filteredEarthquakes[0]} />
@@ -78,7 +78,7 @@ function App() {
         </div>
 
         {/* Bottom: search and filter tabs */}
-        <SearchAndFilters value={value} handleChange={handleChange} />
+        <SearchAndFilters value={searchText} handleChange={handleChange} />
       </section>
     </main>
   );
