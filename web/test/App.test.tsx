@@ -46,6 +46,14 @@ const chileThenTongaResponse = () =>
     ],
   });
 
+  const mockEarthquake = (res1: () => Response = healthResponse, res2: () => Response = earthquakeResponse) => {
+    const serverLookups = {
+      "/api/health": async () => res1(),
+      "/api/earthquakes": async () => res2(),
+    };
+    return fakeServer(serverLookups);
+  }
+
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
@@ -108,11 +116,7 @@ describe("server status", () => {
 
 describe("earthquake search", () => {
   test("shows a quake with no place when the search is empty", async () => {
-    const serverLookups = {
-      "/api/health": async () => healthResponse(),
-      "/api/earthquakes": async () => earthquakeResponse(),
-    };
-    const fakeFetch = fakeServer(serverLookups);
+    const fakeFetch = mockEarthquake();
     vi.stubGlobal("fetch", fakeFetch);
 
     render(<App />);
@@ -121,11 +125,8 @@ describe("earthquake search", () => {
   });
 
   test("hides a quake with no place when the search has text", async () => {
-    const serverLookups = {
-      "/api/health": async () => healthResponse(),
-      "/api/earthquakes": async () => earthquakeResponse(),
-    };
-    const fakeFetch = fakeServer(serverLookups);
+
+    const fakeFetch = mockEarthquake();
     vi.stubGlobal("fetch", fakeFetch);
 
     render(<App />);
@@ -150,6 +151,30 @@ describe("earthquake search", () => {
     const input = screen.getByRole("searchbox");
     fireEvent.change(input, {target: { value: "Tonga" }})
     expect(screen.getByRole("heading", {level: 2, name: /120 km NE of Neiafu, Tonga/})).toBeTruthy();
+  });
+
+  test("Show an empty state when the server returns no earthquakes", async () => {
+
+    const fakeFetch = mockEarthquake(healthResponse, () => Response.json({earthquakes: []}))
+    vi.stubGlobal("fetch", fakeFetch);
+
+    render(<App />);
+
+    expect(await screen.findByText("No Earthquakes right now")).toBeTruthy();
+  });
+
+  test("Show an empty state when the filter finds no earthquakes", async () => {
+
+    const fakeFetch = mockEarthquake(healthResponse, chileThenTongaResponse)
+    vi.stubGlobal("fetch", fakeFetch);
+
+    render(<App />);
+    
+    expect(await screen.findByRole("heading", {level: 2, name: /40 km W of Valparaiso, Chile/})).toBeTruthy();
+
+    const input = screen.getByRole("searchbox");
+    fireEvent.change(input, {target: { value: "Tonga2" }})
+    expect(await screen.findByText(/No earthquakes matches/)).toBeTruthy();
   });
 });
 

@@ -60,11 +60,11 @@ function App() {
           ) : !earthquakes ? (
             <p className="px-4 py-2 text-white/80">No Earthquakes found</p>
           ) : earthquakes.length === 0 ? (
-            <p className="px-4 py-2 text-white/80">No results</p>
+            <p className="px-4 py-2 text-white/80">No Earthquakes right now</p>
           ) : (
             <>
               {filteredEarthquakes?.length === 0 || !filteredEarthquakes ? (
-                <p>No results</p>
+                <p>No earthquakes matches '{value}'</p>
               ) : (
                 <>
                   <FeaturedEarthquakeCard earthquake={filteredEarthquakes[0]} />
