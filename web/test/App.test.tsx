@@ -6,6 +6,26 @@ import App from "../src/App";
 const healthResponse = (status = "ok") =>
   Response.json({ status, uptime: 1, timestamp: 1 });
 
+const earthquakeResponse = () =>
+  Response.json({
+    earthquakes: [
+      {
+        id: "test123",
+        magnitude: 4.5,
+        place: "87 km SSE of Hihifo, Tonga",
+        time: 1796750524530,
+        url: "https://earthquake.usgs.gov/earthquakes/eventpage/test123",
+      },
+      {
+        id: "test456",
+        magnitude: null,
+        place: null,
+        time: 1796750500000,
+        url: "https://earthquake.usgs.gov/earthquakes/eventpage/test456",
+      },
+    ],
+  });
+
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
@@ -15,39 +35,53 @@ const fakeServer = (answers: Record<string, () => Promise<Response>>) => {
   return vi.fn(async (url: string) => {
     const answer = answers[url];
     if (!answer) throw new Error(`Unexpected fetch: ${url}`);
-    return answer;
+    return answer();
   });
 };
 
 test("shows the server status when the request succeeds", async () => {
-  const fakeFetch = vi.fn(async () => healthResponse());
+  const serverLookups = {
+    "/api/health": async () => healthResponse(),
+    "/api/earthquakes": async () => earthquakeResponse(),
+  };
+  const fakeFetch = fakeServer(serverLookups);
   vi.stubGlobal("fetch", fakeFetch);
 
   render(<App />);
 
   expect(screen.getByText("Loading...")).toBeTruthy();
-  expect(await screen.findByText("Server Response: ok")).toBeTruthy();
+  expect(await screen.findByText("Status: OK")).toBeTruthy();
   expect(fakeFetch).toHaveBeenCalledWith("/api/health");
 });
 
 test("shows the HTTP status when the server returns an error", async () => {
-  vi.stubGlobal("fetch", async () => new Response(null, { status: 502 }));
+  const failedHealthResponse = () => Response.json(null, { status: 502 });
+  const serverLookups = {
+    "/api/health": async () => failedHealthResponse(),
+    "/api/earthquakes": async () => earthquakeResponse(),
+  };
+  const fakeFetch = fakeServer(serverLookups);
+  vi.stubGlobal("fetch", fakeFetch);
 
   render(<App />);
 
   expect(
-    await screen.findByText("Something went wrong: HTTP error! status:502"),
+    await screen.findByText("Status: HTTP error! status:502"),
   ).toBeTruthy();
 });
 
 test("shows a fallback message when the thrown value is not an Error", async () => {
-  vi.stubGlobal("fetch", () => Promise.reject("plain string"));
+  const rejectedResponse = () => Promise.reject("Plain String");
+  const serverLookups = {
+    "/api/health": async () => rejectedResponse(),
+    "/api/earthquakes": async () => earthquakeResponse(),
+  };
+  const fakeFetch = fakeServer(serverLookups);
+  vi.stubGlobal("fetch", fakeFetch);
 
   render(<App />);
 
-  expect(
-    await screen.findByText("Something went wrong: Unknown error"),
-  ).toBeTruthy();
+  expect(await screen.findByText("Status: Unknown error")).toBeTruthy();
 });
 
 // StrictMode runs the effect, cleans it up, then runs it again. That gives two
@@ -55,10 +89,15 @@ test("shows a fallback message when the thrown value is not an Error", async () 
 function renderWithTwoPendingRequests() {
   const first = Promise.withResolvers<Response>();
   const second = Promise.withResolvers<Response>();
-  const fakeFetch = vi
-    .fn()
-    .mockReturnValueOnce(first.promise)
-    .mockReturnValueOnce(second.promise);
+  const serverLookups = {
+    "/api/health": vi
+      .fn()
+      .mockReturnValueOnce(first.promise)
+      .mockReturnValueOnce(second.promise),
+    "/api/earthquakes": async () => earthquakeResponse()
+  };
+
+  const fakeFetch = fakeServer(serverLookups)
   vi.stubGlobal("fetch", fakeFetch);
 
   render(
@@ -66,7 +105,9 @@ function renderWithTwoPendingRequests() {
       <App />
     </StrictMode>,
   );
-  expect(fakeFetch).toHaveBeenCalledTimes(2);
+  expect(
+    fakeFetch.mock.calls.filter((c) => c[0] === "/api/health"),
+  ).toHaveLength(2);
 
   return { first, second };
 }
@@ -79,30 +120,30 @@ test("keeps loading when only the cleaned-up request has finished", async () => 
 
   first.resolve(healthResponse("stale"));
   await settle();
-  expect(screen.getByText("Loading...")).toBeTruthy();
+  expect(screen.getByText("Status: Loading...")).toBeTruthy();
 
   second.resolve(healthResponse());
-  expect(await screen.findByText("Server Response: ok")).toBeTruthy();
+  expect(await screen.findByText("Status: OK")).toBeTruthy();
 });
 
 test("does not let a late stale response replace the current one", async () => {
   const { first, second } = renderWithTwoPendingRequests();
 
   second.resolve(healthResponse());
-  await screen.findByText("Server Response: ok");
+  await screen.findByText("Status: OK");
 
   first.resolve(healthResponse("stale"));
   await settle();
-  expect(screen.getByText("Server Response: ok")).toBeTruthy();
+  expect(screen.getByText("Status: OK")).toBeTruthy();
 });
 
 test("does not show an error from a cleaned-up request", async () => {
   const { first, second } = renderWithTwoPendingRequests();
 
   second.resolve(healthResponse());
-  await screen.findByText("Server Response: ok");
+  await screen.findByText("Status: OK");
 
   first.reject(new Error("stale failure"));
   await settle();
-  expect(screen.getByText("Server Response: ok")).toBeTruthy();
+  expect(screen.getByText("Status: OK")).toBeTruthy();
 });
