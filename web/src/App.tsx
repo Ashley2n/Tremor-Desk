@@ -5,8 +5,6 @@ import { SearchAndFilters } from "./components/SearchAndFilters";
 import { useEarthquakes } from "./hooks/useEarthquakes";
 import { useState, type ChangeEvent } from "react";
 
-// TODO: delete this once the cards use data from your useEarthquakes hook.
-
 function App() {
   const {
     loading: statusLoading,
@@ -51,8 +49,6 @@ function App() {
 
         {/* Cards: this area scrolls, the header and bottom bar don't. */}
         <div className="soft-scroll flex-1 space-y-3 overflow-y-auto px-3 pb-4 sm:px-5 text-neutral-200 text-center">
-          {/* TODO: show loading, error and "no earthquakes found" states here. */}
-          {/* TODO: render from your useEarthquakes data instead of the placeholder. */}
           {eqError ? (
             <p className="px-4 py-2 text-white/80">{eqError}</p>
           ) : eqLoading ? (
