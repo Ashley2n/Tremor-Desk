@@ -22,7 +22,7 @@ function App() {
     setValue(e.target.value);
   };
 
-  const filteredEarthquakes = earthquakes?.filter((e) =>
+  const filteredEarthquakes = earthquakes?.filter((e) => !value ||
     e.place?.toLocaleLowerCase().includes(value.toLocaleLowerCase()),
   );
 

@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { StrictMode } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import App from "../src/App";
@@ -82,6 +82,35 @@ test("shows a fallback message when the thrown value is not an Error", async () 
   render(<App />);
 
   expect(await screen.findByText("Status: Unknown error")).toBeTruthy();
+});
+
+test("shows a quake with no place when the search is empty", async () => {
+  const serverLookups = {
+    "/api/health": async () => healthResponse(),
+    "/api/earthquakes": async () => earthquakeResponse(),
+  };
+  const fakeFetch = fakeServer(serverLookups);
+  vi.stubGlobal("fetch", fakeFetch);
+
+  render(<App />);
+
+  expect(await screen.findByLabelText("Magnitude unknown")).toBeTruthy();
+});
+
+test("hides a quake with no place when the search has text", async () => {
+  const serverLookups = {
+    "/api/health": async () => healthResponse(),
+    "/api/earthquakes": async () => earthquakeResponse(),
+  };
+  const fakeFetch = fakeServer(serverLookups);
+  vi.stubGlobal("fetch", fakeFetch);
+
+  render(<App />);
+
+  expect(await screen.findByLabelText("Magnitude unknown")).toBeTruthy();
+  const input = screen.getByRole("searchbox");
+  fireEvent.change(input, {target: { value: "Tonga" }})
+  expect(screen.queryByLabelText("Magnitude unknown")).toBeNull();
 });
 
 // StrictMode runs the effect, cleans it up, then runs it again. That gives two
