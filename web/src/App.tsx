@@ -63,13 +63,15 @@ function App() {
             <p className="px-4 py-2 text-white/80">No results</p>
           ) : (
             <>
-              <FeaturedEarthquakeCard earthquake={earthquakes[0]} />
               {filteredEarthquakes?.length === 0 || !filteredEarthquakes ? (
                 <p>No results</p>
               ) : (
-                filteredEarthquakes.map((quake) => (
-                  <EarthquakeCard key={quake.id} earthquake={quake} />
-                ))
+                <>
+                  <FeaturedEarthquakeCard earthquake={filteredEarthquakes[0]} />
+                  {filteredEarthquakes.map((quake) => (
+                    <EarthquakeCard key={quake.id} earthquake={quake} />
+                  ))}
+                </>
               )}
             </>
           )}
