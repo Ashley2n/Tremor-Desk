@@ -1,28 +1,26 @@
 # Handoff
 
-Rewrite this file at the end of every session. Keep it to what the next session needs.
+**As of:** 2026-12-30, branch `feature/earthquakes-ui`, last commit `65ae1b0` (pushed).
 
-**As of:** 2026-12-09, branch `feature/earthquakes-ui`, last commit `7dee664`, plus the uncommitted work below.
-
-## Context
-The Node pairing session was on 2026-12-09 and went okay (Ashley). She now wants to make her fundamentals solid on this project. Goals for the day, in order:
-
-1. Get the web tests passing again. Skill: fake data in tests. **← current**
-2. Finish the `App.tsx` list rewrite without looking at the old version. Write test 6 from the plan first.
-3. Make `/api/earthquakes` testable: pass `fetch` in, build the URL with `URLSearchParams`, add a timeout with `AbortSignal.timeout`.
-4. Add `GET /api/earthquakes/:id` with a 404 for unknown IDs.
-
-Extra, if time is left: the 60-second cache (plan tests 3 and 4). Not today: the Render deploy and the filter tabs.
+## Goal
+Solid Node, React and testing fundamentals. Ashley codes; Claude coaches.
 
 ## State
-- **Server:** `npm test` passes (3 tests).
-- **Web:** `npm test` fails: 6 of the 7 tests in `test/App.test.tsx`. There are two causes:
-  - The tests look for the old page text. The header now shows a `Status:` badge.
-  - One fake `fetch` answers both `/api/health` and `/api/earthquakes`, and StrictMode doubles the calls (4, not 2).
-- **Uncommitted:** Ashley's own rewrite of the list section in `web/src/App.tsx`. It has open bugs, listed in `docs/learning/observations.md`. Leave them for goal 2.
+- Goal 1 done: web tests use a URL-answering `fakeServer` (`ab75744`), guard proven red.
+- Goal 2 done. Null-place filter (`3fa7d13`); featured card reads `filteredEarthquakes[0]` (`0d481c2`); two empty states, "No Earthquakes right now" and "No earthquakes match '…'" (`fcc4129`, `dff66af`); state renamed to `searchText` (`00e8c00`); stale TODOs removed (`65ae1b0`).
+- 12/12 web tests green, tsc clean; each new test proven red. Helper `mockEarthquake(health, quakes)` in `web/test/App.test.tsx` builds the fake server. Ashley checked both empty states in the browser.
+- Decision recorded in the vault README: a placeless quake is shown on an empty search and hidden when text is typed.
 
-## Next step
-Ashley sets up a fake `fetch` that answers by URL, following `docs/learning/notes/fake-fetch.md`. You coach with hints only.
+## Next
+Open a PR for `feature/earthquakes-ui` into `main`, then compare the vault README's "Tests to write first" list with what exists. Optional: move `vi.stubGlobal` into `mockEarthquake` and use it in the older tests.
 
-## Open questions
-- ⚠ Vague: "local docs" can mean files kept in this repo and committed, or files on this machine only, left out of Git. The repo is public. Ashley hasn't chosen yet.
+Start prompt: "Read docs/handoff.md and coach me through opening the earthquakes-ui PR."
+
+## Open
+- Open a PR for `voice-coaching-rule` in my-workflow (`75d21c4`, pushed); that checkout is on the branch, not `main`.
+- ⚠ Vague: "local docs" means either committed files in this repo or files kept on this machine only. The repo is public. Not chosen yet.
+
+## Read first
+- `docs/learning/observations.md`
+- `docs/learning/learning-style.md`
+- `docs/learning/notes/fake-fetch.md`
