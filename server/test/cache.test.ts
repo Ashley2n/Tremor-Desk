@@ -2,7 +2,7 @@ import test, { mock } from "node:test";
 import createCache from "../src/cache.ts";
 import assert from "node:assert";
 
-test("Fetchs once when two calls", async (t) => {
+test("fetches once when two calls are made", async (t) => {
   const fakeData = { earthquakes: [] };
   const fakeFetch = mock.fn(async() => fakeData);
 
@@ -15,7 +15,7 @@ test("Fetchs once when two calls", async (t) => {
   assert.deepEqual(second, fakeData);
 });
 
-test("Fetchs once when two calls withing 60 seconds", async (t) => {
+test("fetches again after 60 seconds", async (t) => {
   const fakeData = { earthquakes: [] };
   const fakeFetch = mock.fn(async() => fakeData);
   t.mock.timers.enable({ apis: ["Date"] });
@@ -31,7 +31,7 @@ test("Fetchs once when two calls withing 60 seconds", async (t) => {
 });
 
 
-test("Fetch Call is still cached after 60 seconds", async (t) => {
+test("fetches once within 60 seconds", async (t) => {
   const fakeData = { earthquakes: [] };
   const fakeFetch = mock.fn(async() => fakeData);
   t.mock.timers.enable({ apis: ["Date"] });
@@ -47,7 +47,7 @@ test("Fetch Call is still cached after 60 seconds", async (t) => {
 });
 
 
-test("Does not cache a failed fetch", async (t) => {
+test("a failed fetch should not be cached", async (t) => {
   const fakeData = { earthquakes: [] };
   const fakeFetch = mock.fn(async() => fakeData);
   t.mock.timers.enable({ apis: ["Date"] });
@@ -61,4 +61,16 @@ test("Does not cache a failed fetch", async (t) => {
 
   assert.equal(fakeFetch.mock.callCount(), 2);
   assert.deepEqual(second, fakeData);
+});
+
+test("fetches once when 10 calls are made", async (t) => {
+  const fakeData = { earthquakes: [] };
+  const fakeFetch = mock.fn(async() => fakeData);
+  t.mock.timers.enable({ apis: ["Date"] });
+
+  const fetch1 = createCache(fakeFetch);
+  const calls = Array.from({length: 10}, () => fetch1());
+  await Promise.all(calls);
+
+  assert.equal(fakeFetch.mock.callCount(), 1);
 });
