@@ -3,6 +3,7 @@ import type { GeoJsonResponseType, ServerHealthResponseType } from "./types.ts";
 import { toEarthquake } from "./earthquake.ts";
 import createCache from "./cache.ts";
 
+const USGS_TIMEOUT_MS = 10000;
 const fetchEarthquakes = async () => {
   const method = "query";
   const ext1 = "eventtype=earthquake";
@@ -13,8 +14,7 @@ const fetchEarthquakes = async () => {
   const url = new URL(
     `https://earthquake.usgs.gov/fdsnws/event/1/${method}?${format}&${ext1}&${limit}&${order}`,
   );
-
-  const response = await fetch(url);
+  const response = await fetch(url, { signal: AbortSignal.timeout(USGS_TIMEOUT_MS) });
   if (!response.ok) throw new Error("Something went wrong with Fetch");
   const data = (await response.json()) as GeoJsonResponseType;
   const earthquakes = data.features.map((f) => toEarthquake(f));
@@ -50,4 +50,4 @@ const createApp = (fetchFn: () => Promise<unknown> = fetchEarthquakes) => {
   return app;
 };
 
-export default createApp;
+export {createApp, fetchEarthquakes};
