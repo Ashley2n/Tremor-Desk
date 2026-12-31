@@ -18,15 +18,15 @@ app.get(
 
 app.get("/api/earthquakes", async (req: Request, res: Response) => {
   try {
-    const earthquakes = await getEarthquakes()
-    res.json({ earthquakes });
+    const { data: earthquakes, stale } = await getEarthquakes();
+    res.json({ earthquakes, stale });
   } catch (error: unknown) {
     console.error(error);
     res.status(502).json({ error: "Failed to fetch data" });
   }
 });
 
-const fetchEarthquakes = async() => {
+const fetchEarthquakes = async () => {
   const method = "query";
   const ext1 = "eventtype=earthquake";
   const format = "format=geojson";
@@ -44,5 +44,5 @@ const fetchEarthquakes = async() => {
   return earthquakes;
 };
 
-const getEarthquakes = createCache(fetchEarthquakes)
+const getEarthquakes = createCache(fetchEarthquakes);
 export default app;

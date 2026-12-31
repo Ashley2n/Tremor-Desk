@@ -1,19 +1,20 @@
 # Handoff
 
-**As of:** 2026-12-31, branch `feature/Server-Cache` pushed; PR #6 open (https://github.com/Ashley2n/Tremor-Desk/pull/6).
+**As of:** 2026-12-31, branch `feature/server-stale-data` at `cfd5d70`, pushed; no PR yet.
 
 ## Goal
 Solid Node, React and testing fundamentals. Ashley codes; Claude coaches.
 
 ## State
-- Goals 1 and 2 merged to `main` (PR #5, `7ee167f`).
-- `server/src/cache.ts` `createCache(fetchFn)` keeps the fetch promise for 60 s, so concurrent calls share one fetch; a rejected fetch is cleared so the next call retries (`5765055`). `server/src/app.ts` builds `getEarthquakes` once and the route awaits it.
-- `server/test/cache.test.ts`: five tests green, covering vault plan tests 3 and 4 plus "a failed fetch should not be cached"; names state behaviour (`94e7bac`). 8/8 server tests, tsc clean.
+- Server cache merged to `main` (PR #6, `5c21896`).
+- Vault plan test 5 done: `server/src/cache.ts` keeps `lastgood` and returns `{ data, stale }`; on a failed refetch it returns the last good data with `stale: true`, and with none it rejects so the route sends 502 (`2efe8cc`, `cfd5d70`).
+- `server/src/app.ts` `/api/earthquakes` sends `{ earthquakes, stale }`; checked live: 10 quakes, `stale: false`. 10/10 server tests, tsc clean.
+- No test covers the route, so a nesting bug there (`{ earthquakes: { data, stale } }`) slipped past the cache tests; caught by review.
 
 ## Next
-Merge PR #6 when happy, then branch from `origin/main` for vault plan test 5: when USGS fails and old data exists, return it marked `stale: true`; with none, 502.
+Route test for `GET /api/earthquakes` (Ashley started it on 2026-12-31): pass in a fake fetch, assert the response is `{ earthquakes: [...], stale }`, and 502 when the fetch fails with nothing saved. Then open the PR.
 
-Start prompt: "Read docs/handoff.md and coach me through the stale-data cache test."
+Start prompt: "Read docs/handoff.md and coach me through the earthquakes route test."
 
 ## Open
 - Open a PR for `voice-coaching-rule` in my-workflow (`75d21c4`, pushed).
@@ -22,5 +23,5 @@ Start prompt: "Read docs/handoff.md and coach me through the stale-data cache te
 
 ## Read first
 - `docs/learning/observations.md`
-- `docs/learning/learning-style.md`
 - `server/src/cache.ts`
+- `server/test/index.test.ts`
