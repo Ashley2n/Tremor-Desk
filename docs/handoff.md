@@ -1,26 +1,26 @@
 # Handoff
 
-**As of:** 2026-12-30, branch `feature/earthquakes-ui`, last commit `65ae1b0` (pushed).
+**As of:** 2026-12-31, branch `feature/Server-Cache` pushed; PR #6 open (https://github.com/Ashley2n/Tremor-Desk/pull/6).
 
 ## Goal
 Solid Node, React and testing fundamentals. Ashley codes; Claude coaches.
 
 ## State
-- Goal 1 done: web tests use a URL-answering `fakeServer` (`ab75744`), guard proven red.
-- Goal 2 done. Null-place filter (`3fa7d13`); featured card reads `filteredEarthquakes[0]` (`0d481c2`); two empty states, "No Earthquakes right now" and "No earthquakes match '…'" (`fcc4129`, `dff66af`); state renamed to `searchText` (`00e8c00`); stale TODOs removed (`65ae1b0`).
-- 12/12 web tests green, tsc clean; each new test proven red. Helper `mockEarthquake(health, quakes)` in `web/test/App.test.tsx` builds the fake server. Ashley checked both empty states in the browser.
-- Decision recorded in the vault README: a placeless quake is shown on an empty search and hidden when text is typed.
+- Goals 1 and 2 merged to `main` (PR #5, `7ee167f`).
+- `server/src/cache.ts` `createCache(fetchFn)` keeps the fetch promise for 60 s, so concurrent calls share one fetch; a rejected fetch is cleared so the next call retries (`5765055`). `server/src/app.ts` builds `getEarthquakes` once and the route awaits it.
+- `server/test/cache.test.ts`: five tests green, covering vault plan tests 3 and 4 plus "a failed fetch should not be cached"; names state behaviour (`94e7bac`). 8/8 server tests, tsc clean.
 
 ## Next
-Open a PR for `feature/earthquakes-ui` into `main`, then compare the vault README's "Tests to write first" list with what exists. Optional: move `vi.stubGlobal` into `mockEarthquake` and use it in the older tests.
+Merge PR #6 when happy, then branch from `origin/main` for vault plan test 5: when USGS fails and old data exists, return it marked `stale: true`; with none, 502.
 
-Start prompt: "Read docs/handoff.md and coach me through opening the earthquakes-ui PR."
+Start prompt: "Read docs/handoff.md and coach me through the stale-data cache test."
 
 ## Open
-- Open a PR for `voice-coaching-rule` in my-workflow (`75d21c4`, pushed); that checkout is on the branch, not `main`.
+- Open a PR for `voice-coaching-rule` in my-workflow (`75d21c4`, pushed).
 - ⚠ Vague: "local docs" means either committed files in this repo or files kept on this machine only. The repo is public. Not chosen yet.
+- `.playwright-mcp/` (screenshots and logs from 2026-12-09) is untracked in the repo root: delete it or add it to `.gitignore`.
 
 ## Read first
 - `docs/learning/observations.md`
 - `docs/learning/learning-style.md`
-- `docs/learning/notes/fake-fetch.md`
+- `server/src/cache.ts`
