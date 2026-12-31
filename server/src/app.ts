@@ -18,8 +18,8 @@ app.get(
 
 app.get("/api/earthquakes", async (req: Request, res: Response) => {
   try {
-    const earthquakes = await getEarthquakes()
-    res.json({ earthquakes });
+    const {data:earthquakes, stale} = await getEarthquakes()
+    res.json({ earthquakes, stale });
   } catch (error: unknown) {
     console.error(error);
     res.status(502).json({ error: "Failed to fetch data" });

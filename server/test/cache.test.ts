@@ -9,8 +9,8 @@ describe("cache state", () => {
 
     const fetch1 = createCache(fakeFetch);
 
-    const first = await fetch1();
-    const second = await fetch1();
+    const {data: first} = await fetch1();
+    const {data: second} = await fetch1();
 
     assert.equal(fakeFetch.mock.callCount(), 1);
     assert.deepEqual(second, fakeData);
@@ -23,9 +23,9 @@ describe("cache state", () => {
 
     const fetch1 = createCache(fakeFetch);
 
-    const first = await fetch1();
+    const {data:first} = await fetch1();
     t.mock.timers.tick(61000);
-    const second = await fetch1();
+    const {data: second} = await fetch1();
 
     assert.equal(fakeFetch.mock.callCount(), 2);
     assert.deepEqual(second, fakeData);
@@ -38,9 +38,9 @@ describe("cache state", () => {
 
     const fetch1 = createCache(fakeFetch);
 
-    const first = await fetch1();
+    const {data: first} = await fetch1();
     t.mock.timers.tick(51000);
-    const second = await fetch1();
+    const {data: second} = await fetch1();
 
     assert.equal(fakeFetch.mock.callCount(), 1);
     assert.deepEqual(second, fakeData);
@@ -58,7 +58,7 @@ describe("cache state", () => {
     );
     await assert.rejects(fetch1());
     t.mock.timers.tick(51000);
-    const second = await fetch1();
+    const {data: second} = await fetch1();
 
     assert.equal(fakeFetch.mock.callCount(), 2);
     assert.deepEqual(second, fakeData);
@@ -85,15 +85,35 @@ describe("Server Stale", () => {
 
     const fetch1 = createCache(fakeFetch);
 
-    const first = await fetch1();
+    const {data:first} = await fetch1();
     t.mock.timers.tick(60000);
     fakeFetch.mock.mockImplementationOnce(() =>
       Promise.reject(new Error("USGS down")),
     );
-    const stale = await fetch1();
+    const {data} = await fetch1();
 
     assert.equal(fakeFetch.mock.callCount(), 2);
     assert.deepEqual(first, fakeData);
-    assert.deepEqual(stale, first);
+    assert.deepEqual(data, first);
+  });
+
+  test("when a service fails the cache returns flag as true", async (t) => {
+    const fakeData = { earthquakes: [] };
+    const fakeFetch = mock.fn(async () => fakeData);
+    t.mock.timers.enable({ apis: ["Date"] });
+
+    const fetch1 = createCache(fakeFetch);
+
+    const {data: first} = await fetch1();
+    t.mock.timers.tick(60000);
+    fakeFetch.mock.mockImplementationOnce(() =>
+      Promise.reject(new Error("USGS down")),
+    );
+    const {data, stale} = await fetch1();
+
+    assert.equal(fakeFetch.mock.callCount(), 2);
+    assert.deepEqual(first, fakeData);
+    assert.deepEqual(data, first);
+    assert.equal(stale, true);
   });
 });

@@ -9,12 +9,14 @@ const createCache = (fetchFn: () => Promise<unknown>) => {
       value = fetchFn();
       value.then((data) => (lastgood = data)).catch(() => (value = null));
     }
-    return value.catch((error) => {
-      if (!lastgood) {
-        throw error;
-      }
-      return lastgood;
-    });
+    return value
+      .then((data) => ({ data, stale: false }))
+      .catch((error) => {
+        if (!lastgood) {
+          throw error;
+        }
+        return { data: lastgood, stale: true };
+      });
   };
 };
 
