@@ -1,6 +1,6 @@
 # Handoff
 
-**As of:** 2026-12-31, branch `feature/Server-Cache` at `94e7bac`, pushed. PR for it: see Next.
+**As of:** 2026-12-31, branch `feature/Server-Cache` pushed; PR #6 open (https://github.com/Ashley2n/Tremor-Desk/pull/6).
 
 ## Goal
 Solid Node, React and testing fundamentals. Ashley codes; Claude coaches.
@@ -11,7 +11,7 @@ Solid Node, React and testing fundamentals. Ashley codes; Claude coaches.
 - `server/test/cache.test.ts`: five tests green, covering vault plan tests 3 and 4 plus "a failed fetch should not be cached"; names state behaviour (`94e7bac`). 8/8 server tests, tsc clean.
 
 ## Next
-Open the PR for `feature/Server-Cache` if it isn't open yet. Then vault plan test 5: when USGS fails and old data exists, return it marked `stale: true`; with none, 502.
+Merge PR #6 when happy, then branch from `origin/main` for vault plan test 5: when USGS fails and old data exists, return it marked `stale: true`; with none, 502.
 
 Start prompt: "Read docs/handoff.md and coach me through the stale-data cache test."
 
