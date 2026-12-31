@@ -3,29 +3,6 @@ import type { GeoJsonResponseType, ServerHealthResponseType } from "./types.ts";
 import { toEarthquake } from "./earthquake.ts";
 import createCache from "./cache.ts";
 
-const app: Express = express();
-
-app.get(
-  "/api/health",
-  (req: Request, res: Response<ServerHealthResponseType>) => {
-    res.status(200).json({
-      status: "ok",
-      uptime: process.uptime(),
-      timestamp: Date.now(),
-    });
-  },
-);
-
-app.get("/api/earthquakes", async (req: Request, res: Response) => {
-  try {
-    const { data: earthquakes, stale } = await getEarthquakes();
-    res.json({ earthquakes, stale });
-  } catch (error: unknown) {
-    console.error(error);
-    res.status(502).json({ error: "Failed to fetch data" });
-  }
-});
-
 const fetchEarthquakes = async () => {
   const method = "query";
   const ext1 = "eventtype=earthquake";
@@ -44,5 +21,33 @@ const fetchEarthquakes = async () => {
   return earthquakes;
 };
 
-const getEarthquakes = createCache(fetchEarthquakes);
-export default app;
+const createApp = (fetchFn: () => Promise<unknown> = fetchEarthquakes) => {
+  const app: Express = express();
+
+  app.get(
+    "/api/health",
+    (req: Request, res: Response<ServerHealthResponseType>) => {
+      res.status(200).json({
+        status: "ok",
+        uptime: process.uptime(),
+        timestamp: Date.now(),
+      });
+    },
+  );
+
+  app.get("/api/earthquakes", async (req: Request, res: Response) => {
+    try {
+      const { data: earthquakes, stale } = await getEarthquakes();
+      res.json({ earthquakes, stale });
+    } catch (error: unknown) {
+      console.error(error);
+      res.status(502).json({ error: "Failed to fetch data" });
+    }
+  });
+
+  const getEarthquakes = createCache(fetchFn);
+
+  return app;
+};
+
+export default createApp;

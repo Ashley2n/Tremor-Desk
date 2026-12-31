@@ -26,5 +26,5 @@ export type GeoJsonObject = {
 };
 
 export type GeoJsonResponseType = {
-  features: GeoJsonObject [];
+  features: GeoJsonObject[];
 };

@@ -1,6 +1,6 @@
 # Handoff
 
-**As of:** 2026-12-31, branch `feature/server-stale-data` at `cfd5d70`, pushed; no PR yet.
+**As of:** 2026-12-31, branch `feature/server-stale-data` at `bd7dccc`, pushed; PR #7 merged (`8ed8ab3`); PR #8 open into `main`.
 
 ## Goal
 Solid Node, React and testing fundamentals. Ashley codes; Claude coaches.
@@ -8,13 +8,13 @@ Solid Node, React and testing fundamentals. Ashley codes; Claude coaches.
 ## State
 - Server cache merged to `main` (PR #6, `5c21896`).
 - Vault plan test 5 done: `server/src/cache.ts` keeps `lastgood` and returns `{ data, stale }`; on a failed refetch it returns the last good data with `stale: true`, and with none it rejects so the route sends 502 (`2efe8cc`, `cfd5d70`).
-- `server/src/app.ts` `/api/earthquakes` sends `{ earthquakes, stale }`; checked live: 10 quakes, `stale: false`. 10/10 server tests, tsc clean.
-- No test covers the route, so a nesting bug there (`{ earthquakes: { data, stale } }`) slipped past the cache tests; caught by review.
+- `server/src/app.ts` exports `createApp(fetchFn)` (defaults to USGS). `server/test/index.test.ts` passes a fake: the route returns exactly its list with `stale: false`, and 502 when it throws; both proved red (`b3d1329`, `bd7dccc`). 12/12 server tests, tsc clean.
+- PR #7 merged; PR #8 (https://github.com/Ashley2n/Tremor-Desk/pull/8) holds the fake-fetch work and awaits Ashley's merge.
 
 ## Next
-Route test for `GET /api/earthquakes` (Ashley started it on 2026-12-31): pass in a fake fetch, assert the response is `{ earthquakes: [...], stale }`, and 502 when the fetch fails with nothing saved. Then open the PR.
+Merge PR #8. Then the next vault plan step: give the USGS fetch a timeout (`AbortSignal.timeout`), so a hung USGS call fails fast into the stale or 502 path.
 
-Start prompt: "Read docs/handoff.md and coach me through the earthquakes route test."
+Start prompt: "Read docs/handoff.md and coach me through the USGS fetch timeout."
 
 ## Open
 - Open a PR for `voice-coaching-rule` in my-workflow (`75d21c4`, pushed).
