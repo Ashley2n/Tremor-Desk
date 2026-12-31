@@ -1,6 +1,6 @@
 # Handoff
 
-**As of:** 2026-12-31, branch `feature/server-stale-data` at `b3d1329`, pushed; PR #7 open into `main`.
+**As of:** 2026-12-31, branch `feature/server-stale-data` at `bd7dccc`, pushed; PR #7 open into `main`.
 
 ## Goal
 Solid Node, React and testing fundamentals. Ashley codes; Claude coaches.
@@ -8,13 +8,13 @@ Solid Node, React and testing fundamentals. Ashley codes; Claude coaches.
 ## State
 - Server cache merged to `main` (PR #6, `5c21896`).
 - Vault plan test 5 done: `server/src/cache.ts` keeps `lastgood` and returns `{ data, stale }`; on a failed refetch it returns the last good data with `stale: true`, and with none it rejects so the route sends 502 (`2efe8cc`, `cfd5d70`).
-- `server/src/app.ts` `/api/earthquakes` sends `{ earthquakes, stale }`. `server/test/index.test.ts` checks it is an array plus `stale: false`, proved red by nesting (`b3d1329`). 11/11 server tests, tsc clean.
+- `server/src/app.ts` exports `createApp(fetchFn)` (defaults to USGS). `server/test/index.test.ts` passes a fake: the route returns exactly its list with `stale: false`, and 502 when it throws; both proved red (`b3d1329`, `bd7dccc`). 12/12 server tests, tsc clean.
 - PR #7 (https://github.com/Ashley2n/Tremor-Desk/pull/7) awaits Ashley's merge.
 
 ## Next
-Merge PR #7. Then make the route test independent of USGS: the route test calls live USGS, so it fails offline and never covers the 502. Pass a fake fetch into the app, then test the 502 when the fetch fails with nothing saved.
+Merge PR #7. Then the next vault plan step: give the USGS fetch a timeout (`AbortSignal.timeout`), so a hung USGS call fails fast into the stale or 502 path.
 
-Start prompt: "Read docs/handoff.md and coach me through passing a fake fetch into the app."
+Start prompt: "Read docs/handoff.md and coach me through the USGS fetch timeout."
 
 ## Open
 - Open a PR for `voice-coaching-rule` in my-workflow (`75d21c4`, pushed).
